@@ -1,0 +1,36 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function me(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // Each player's own progress (settings, palaces, history), one JSON blob per doc.
+    match /data/users/{uid}/{docId} {
+      allow read, delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['j', 't'])
+        && request.resource.data.j is string
+        && request.resource.data.j.size() < 900000;
+    }
+
+    // Leaderboard rows: everyone signed in can read; each player writes only their own.
+    match /board/{uid} {
+      allow read: if request.auth != null;
+      allow delete: if me(uid);
+      allow create, update: if me(uid)
+        && request.resource.data.keys().hasOnly(['t','v','nick','av','xp','wk','wxp','st','sd','bn','bw','bc','dd','dk','dn','ds','dc','dm'])
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.av is string && request.resource.data.av.size() <= 16;
+    }
+
+    // Pro status and Stripe links. Only the server functions write here.
+    match /billing/{uid} {
+      allow read: if me(uid);
+      allow write: if false;
+    }
+
+    // Everything else is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
