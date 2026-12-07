@@ -32,10 +32,9 @@ const cfg = window.MEMO_FB;
 let auth, fs, fns, billingStop = null;
 
 if (cfg && cfg.apiKey && cfg.projectId) {
-  // On the live site, sign-in runs through the site's own address, which
-  // keeps Google sign-in working in phone browsers that block third-party storage.
-  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  const app = initializeApp({ ...cfg, authDomain: local ? cfg.authDomain : location.hostname });
+  // Google sign-in opens in a popup (works in phone browsers that block
+  // third-party storage); a full-page redirect is only the fallback.
+  const app = initializeApp(cfg);
   auth = getAuth(app);
   fs = initializeFirestore(app, { ignoreUndefinedProperties: true });
   fns = getFunctions(app, REGION);
