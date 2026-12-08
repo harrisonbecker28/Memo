@@ -15,4 +15,4 @@ Secrets (set with `firebase functions:secrets:set`, never committed): `STRIPE_SE
 
 Free vs Pro limits apply only when `firebase-config.js` is filled in. Pro status is read from `billing/{uid}`, which only the functions write.
 
-Every push to `main` deploys through `.github/workflows/deploy.yml` once the `FIREBASE_SERVICE_ACCOUNT` secret is set.
+First-time setup: `SETUP.md`. After it, every push to `main` updates the website; functions and rules deploy with `npx firebase-tools deploy --only functions,firestore:rules`.
